@@ -54,13 +54,18 @@ for k in set(re.findall(r'data-p="([^"]+)"', page)) | set(re.findall(r'var\(--(\
 for s in POSTS:
     if s not in ids: warns.append('posts.json has scene %r, which is not in the page' % s)
 if not POSTS: warns.append('no posts.json: the phone stays hidden')
-sets = set(re.findall(r'(?m)^    (\w+):function\(g\)\{', page))
+sets = set(re.findall(r'(?m)^\s*(\w+)\s*:\s*function\s*\(\s*g\s*\)', page[page.find('var SETS='):]))
 for s in scenes:
     if (s.get('set') or s.get('id')) not in sets: errors.append('scene %s has no 3D set: add SETS.%s or point data-set at an existing one' % (s.get('id'), s.get('id')))
 EXAMPLE = {'Maya', 'Leo', 'Priya', 'Sam', 'Nora', 'Theo', 'Cy'} - set(people.values())
 body = page[page.find('<main'):page.find('</main>')]
 left = sorted(n for n in EXAMPLE if re.search(r'\b%s\b' % n, body))
 if left or 'the squad' in body: warns.append('example content from the template is still in the page (%s): every scene should be rewritten from this chat\'s numbers' % ', '.join(left + (['"the squad"'] if 'the squad' in body else [])))
+tpl = open(os.path.join(ASSETS, 'template', 'index.html'), encoding='utf-8').read()
+nums = lambda t: tuple(re.findall(r'\d[\d,.]*', t))
+tpl_nums = {nums(html.unescape(m)) for m in re.findall(r'data-more="([^"]*)"', tpl)}
+stale = [s.get('id') for s in scenes if len(nums(s.get('more', ''))) >= 3 and nums(s.get('more', '')) in tpl_nums]
+if stale: warns.append('these scenes still carry the template\'s example numbers, not this chat\'s: %s' % ', '.join(stale))
 if 'SHORTCODE' in body: warns.append('placeholder Instagram links (SHORTCODE) are still in the cards')
 secret = re.compile(r'sk_[0-9a-f]{32,}|xi-api-key|x-api-key')
 envs = [os.environ.get(k) for k in ('SC_KEY', 'EL_KEY') if os.environ.get(k)]

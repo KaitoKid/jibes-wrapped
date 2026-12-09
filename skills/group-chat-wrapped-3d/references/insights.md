@@ -26,7 +26,7 @@ and are there as worked examples; build a new set for this chat's own obsessions
 |---|---|---|
 | Opening: totals for the whole chat | `totals` | `rule` |
 | Lore: every reel sent is one huss | - | `lore1`, `lore2` |
-| Who sends the most; bursts of posts in minutes | `person.*.shares`, `bursts`, `bursts_by` | `firehose` |
+| Who sends the most; bursts (4 or more posts, each within 3 minutes of the last; each entry is count, who, when, minutes it took, topics) | `person.*.shares`, `bursts`, `bursts_by` | `firehose` |
 | What gets sent: top recurring subjects | `topics`, `themes`, `categories` | `topics` * |
 | Each person's signature genre (lift over the group) | `person.*.signature` | `genres` |
 | The year month by month | `month_topics`, `months` | `eras` |
@@ -62,6 +62,9 @@ streaks, who goes quiet in which month, pairs who reply to each other, a single 
 ## Checking numbers
 
 - `data.json` counts every send; "unique posts" counts each post once. Say which one a card means.
+- A `--theme` count is only as good as its pattern. Read `themes.<name>.examples` and the matching topic strings:
+  a word that also appears in a creator's name or an unrelated meme inflates the count. Settle on one pattern per
+  theme and use its number everywhere.
 - People are named by first name, made unique with a last initial when two share one. Use the names exactly as
   `stats.py` prints them.
 - Play counts, lengths and creators come from the post lookups, so they cover only posts that still exist. Say

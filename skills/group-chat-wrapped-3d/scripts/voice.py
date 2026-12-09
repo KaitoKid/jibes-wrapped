@@ -42,7 +42,7 @@ for tag in re.findall(r'<section class="beat"[^>]*>', page):
             if core in say: w = w.replace(core, say[core])
             words.append(w)
         clips[name] = ' '.join(words)
-os.makedirs(os.path.join(W, 'vo'), exist_ok=True); os.makedirs(os.path.join(W, 'vo_natural'), exist_ok=True)
+if not dry: os.makedirs(os.path.join(W, 'vo'), exist_ok=True); os.makedirs(os.path.join(W, 'vo_natural'), exist_ok=True)
 mpath = os.path.join(W, 'vo', 'manifest.json')
 man = json.load(open(mpath)) if os.path.exists(mpath) else {}
 sig = lambda text: hashlib.sha1(('%s|%s|%s' % (voice, pitch, text)).encode()).hexdigest()[:16]
@@ -58,6 +58,7 @@ if KEY:
         print('ElevenLabs plan: %s, %d characters left this period%s' % (sub.get('tier'), left, '' if left >= chars else '  <-- NOT ENOUGH for this run'))
     except Exception as e: print('could not read the ElevenLabs quota:', repr(e)[:120])
 if dry:
+    if not KEY: print('(set EL_KEY to also see how many characters the account has left)')
     for n, t in todo: print('  %-12s %4d  %s' % (n, len(t), t[:90]))
     sys.exit(0)
 if not KEY: sys.exit('Set EL_KEY in the environment (the ElevenLabs API key).')

@@ -121,15 +121,27 @@ shooter:function(g){
   }},
 ```
 
+Format: write each set as `name:function(g){` on its own line inside `SETS`, like the existing ones.
+
 Guidelines
-- Stage within about x -10..10, z -7..4, and keep the main action left of centre or central: the card covers the
-  lower left on desktop and the lower half on phones, and the phone panel covers the right on wide screens.
+- Stage within about x -10..10, z -7..4. Where things end up on screen: the camera finishes its arc about 25
+  degrees round to the right of the scene, looking back at the centre, so props placed behind and beside a person
+  appear shifted towards their neighbour; when a prop belongs to someone, put it under, on or directly in front of
+  them. On desktop the card covers the lower left and the phone panel the right, so the clear area is the upper
+  middle: keep the star near x 0 or raise them (a box to stand on works), and keep anything that must be read
+  between y 3 and y 8. Above about y 9 is cropped at the top of a desktop screen. On phones the card covers the
+  lower half and the scene is seen from further back.
 - People are about 5.6 units tall at scale 1. `person(g,'s1',x,z,rotationY,scale,{noTag:true})` returns
   `{g, body, head, aL, aR, lL, lR}`; rotate `aL`/`aR` (arms) and `lL`/`lR` (legs) at the shoulder/hip, move
   `body.position.y` to bounce. Rotation 0 faces the camera; `PI/2` faces right.
 - Refer to people as slots (`'s1'`, `PEOPLE.s2.color`), never by real key, so the set can be reused.
 - Loop animations with `t`; use `p` for things that should build once (a counter climbing, a bar filling) and reset
-  when `p` returns to 0 (Replay).
+  when `p` returns to 0 (Replay). `p` stays at 1 after the hook line ends. `reduce` is true when the viewer
+  prefers reduced motion: jump straight to the end state.
+- `cardNum(fallback)` returns the scene card's headline number (its first `data-count`), read while the set is
+  being built. Use it instead of typing a figure into the set a second time; `firehose` and `shooter` do.
+- A person can be lifted or moved as a whole with `c.g.position`; `bob()` and `wk()` only move the body within it
+  (and `bob` already adds the HUSS jump).
 - A HUSS means swiping a phone: `phoneOn(c)` once, then `swipePose(c,h)` each frame with `h` from `S.huss`, and
   `hussFx(g,[{key:'s1',x,z,s}])` returns a function to call with `S.huss` that flings a reel card and a "+1".
 - Text in the world: `sign()` for boards, `label()` / `bubble()` for floating words, `scoreboard()` for two
@@ -166,8 +178,11 @@ Read two or three existing sets before writing one; they are short.
 ## 8. Camera
 
 The camera flies to each scene and arcs in while the hook line plays. Two small tables after `SETS` adjust it per
-set id: `WIDE={genres:1.32,...}` pulls back on portrait screens for wide sets (1 = default; use 1.15 to 1.35 when
-people at the edges are cut off on the phone screenshot), and `CX={hotdog:2.4}` shifts the look-at point sideways.
+set id. `WIDE={genres:1.32,...}` pulls the camera back on portrait screens for wide sets: 1 is the default, 1.15 to
+1.35 suits most sets with people near the edges, and a full row of people can need 1.5 or more (the opening and
+credits line-ups size themselves). `CX={hotdog:2.4}` moves the point the camera looks at along x, on every screen
+size: a positive value moves the whole scene left on screen, a negative one moves it right (useful to bring a star
+out from behind the desktop card). Judge both from the screenshots, desktop and phone.
 
 ## 9. Data markers
 

@@ -5,7 +5,9 @@
 
 Works with the export alone; the play-count, creator, length and topic sections fill in when --cache / --topics exist.
 --theme counts a recurring subject (a regular expression over the topic tags), per person and per month;
-repeat it for each running joke or obsession you spot in the topics list.
+repeat it for each running joke or obsession you spot in the topics list. Themes are remembered in data.json, so a
+later run keeps the earlier ones. Read the matches (themes.<name>.examples) before trusting a count: a loose pattern
+picks up unrelated posts.
 Ask the user for the chat's time zone: hour-of-day stats are wrong without it.
 """
 import collections, json, os, re, statistics, sys
@@ -21,6 +23,9 @@ themes = []
 while '--theme' in args:  # --theme "hot dogs=hot ?dogs?|glizzy"  counts posts whose topic tag matches, per person and per month
     i = args.index('--theme'); themes.append(args[i + 1].split('=', 1)); del args[i:i + 2]
 if len(args) < 2: raise SystemExit(__doc__)
+if os.path.exists(args[1]):  # keep themes from earlier runs, so adding one does not drop the others
+    try: themes = [[k, v] for k, v in json.load(open(args[1])).get('theme_patterns', {}).items() if k not in dict(themes)] + themes
+    except Exception: pass
 M, ppl, title = load(args[0], cache, topics, tz, since, until)
 if not M: raise SystemExit('No messages in that date range.')
 P = load_cache(cache); C = collections.Counter; DD = collections.defaultdict
@@ -87,7 +92,7 @@ for mo in sorted({m['t'].strftime('%Y-%m') for m in tagged}):
     cc = C(m['cat'] for m in tagged if m['t'].strftime('%Y-%m') == mo)
     D['month_topics'][mo] = dict(top=c.most_common(5), distinctive=[(x, c[x]) for _, x in sorted(((c[x] / k) / (tot_top[x] / max(1, sum(tot_top.values()))), x) for x in c if c[x] >= 3)[-4:][::-1]],
                                  categories=cc.most_common(3), posts=sum(cc.values()))
-D['themes'] = {}
+D['themes'] = {}; D['theme_patterns'] = dict(themes)
 for name, pat in themes:
     rx = re.compile(pat, re.I); hit = [m for m in shares if rx.search(m.get('topic') or '')]
     D['themes'][name] = dict(n=len(hit), unique=len({m['code'] for m in hit}), by=C(m['s'] for m in hit).most_common(), months=dict(sorted(C(m['t'].strftime('%Y-%m') for m in hit).items())),

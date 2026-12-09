@@ -557,7 +557,10 @@ html.play .line{padding-right:92px}
     cy:{name:'Cy',color:'#12b3a6',dark:'#0b625b',hat:'brim'}};
   var ORDER=Object.keys(PEOPLE);
   ORDER.forEach(function(k){PEOPLE[k].key=k;document.documentElement.style.setProperty('--'+k,PEOPLE[k].color)});
-  function useCast(b){var m=(b.dataset.cast||'').split(',');for(var j=0;j<9;j++)PEOPLE['s'+(j+1)]=PEOPLE[(m[j]||'').trim()]||PEOPLE[ORDER[j%ORDER.length]]}
+  var BEAT=null;
+  /* the headline number on a scene's card (its first data-count), so a set can show the same figure without it being typed twice */
+  function cardNum(d){var e=BEAT&&BEAT.querySelector('[data-count]');return e?parseFloat(e.dataset.count):d}
+  function useCast(b){BEAT=b;var m=(b.dataset.cast||'').split(',');for(var j=0;j<9;j++)PEOPLE['s'+(j+1)]=PEOPLE[(m[j]||'').trim()]||PEOPLE[ORDER[j%ORDER.length]]}
 
   /* ---------- leaderboards ---------- */
   [].forEach.call(document.querySelectorAll('.board'),function(list){
@@ -619,7 +622,7 @@ html.play .line{padding-right:92px}
     window.addEventListener('resize',function(){if(ph.style.left){var r=ph.getBoundingClientRect();if(r.width)setBox(r.left,r.top,r.width,r.height)}});
     /* how far to slide the 3D stage (and where to centre the caption) so the action sits in the space beside the phone */
     phDx=function(){var c=document.getElementById('cap'),r=ph.getBoundingClientRect(),W=window.innerWidth,L=0,R=W;if(!r.width){c.style.left=c.style.right='';return 0}
-      if(r.left+r.width/2>W/2)R=Math.max(W*.45,r.left);else L=Math.min(W*.55,r.right);c.style.left=L+'px';c.style.right=(W-R)+'px';return Math.round(W/2-(L+R)/2)};
+      if(r.left+r.width/2>W/2){R=Math.max(W*.45,r.left);L=W*.14 /* lean right a little: the card sits bottom left */}else L=Math.min(W*.55,r.right);c.style.left=L+'px';c.style.right=(W-R)+'px';return Math.round(W/2-(L+R)/2)};
     function at(){return Math.round(phFeed.scrollTop/Math.max(1,phFeed.clientHeight))}
     function count(){phCount.textContent=phFeed.children.length?(at()+1)+' / '+phFeed.children.length:''}
     function step(d){phFeed.scrollTo({top:(at()+d)*phFeed.clientHeight,behavior:reduce?'auto':'smooth'})}
@@ -859,10 +862,10 @@ html.play .line{padding-right:92px}
         rings.forEach(function(r,i){var k=1+Math.abs(Math.sin(t*6+i))*.22;r.scale.set(k,k,1)});
         bs.forEach(function(s){pop(s,t,4.8,s.userData.off,1.4,6.4,1.3,1.5)})}},
     firehose:function(g){
-      plate(g,'#8b93a5');var d=person(g,'s1',-5.6,.2,PI/2-.45,1.08);phoneOn(d);var ct=counter(g,-5.6,7.9,.2,1.1);ct.set(0);
+      plate(g,'#8b93a5');var d=person(g,'s1',-5.6,.2,PI/2-.45,1.08);phoneOn(d);var ct=counter(g,-5.6,7.9,.2,1.1),total=cardNum(1000);ct.set(0);
       for(var i=0;i<14;i++){var r=reel(g,PEOPLE.s1.color);r.position.set(6.2+(i%4)*.9+(i>7?.4:0),.6+Math.floor(i/4)*.55,-1+(i%3)*.7);r.rotation.set(PI/2,0,i*.7)}
       var rs=[];for(i=0;i<9;i++)rs.push(reel(g,PEOPLE.s1.color));
-      return function(t,p){swipePose(d,(Math.sin(t*24)+1)/2);d.head.rotation.x=.3;ct.set(Math.round(1102*(reduce?1:Math.min(1,p*1.12))));
+      return function(t,p){swipePose(d,(Math.sin(t*24)+1)/2);d.head.rotation.x=.3;ct.set(Math.round(total*(reduce?1:Math.min(1,p*1.12))));
         rs.forEach(function(r,i){var u=arc(r,t,1.62,-i*.18,1.05,[-4.3,3.7,.9],[6.6+(i%3)*.6,1.2,(i%3-1)*.8],2.8+(i%4)*.5);if(u>=0)r.rotation.set(u*7,u*5,u*3)})}},
     hotdog:function(g){
       plate(g,'#c9a777');var b=person(g,'s1',-3,-1.3,0,1);b.aR.rotation.x=-2.2;
@@ -875,7 +878,7 @@ html.play .line{padding-right:92px}
       return function(t){b.aR.rotation.x=-2.2+Math.sin(t*8)*.5;b.body.position.y=S.huss;cs.forEach(function(c,i){bob(c,t,i,.3)});
         hd.forEach(function(h,i){var tx=[3.2,5.8,8.4][i%3],u=arc(h,t,2.1,-i*.35,.95,[-2.2,4.6,.4],[tx-.6,4.2,.4],1.6);if(u>=0)h.rotation.z=u*6})}},
     shooter:function(g){
-      plate(g,'#2b62b3');B(g,21,.26,.2,'#ffd23f',0,.03,3.4);var rim=hoop(g,8.6,0,1);floodlight(g,-10.3,-4.4);floodlight(g,10.3,-4.4);scoreboard(g,[PEOPLE.s1.name.toUpperCase(),'79'],['MISSES','21'],-1,10.4,-6.2);
+      plate(g,'#2b62b3');B(g,21,.26,.2,'#ffd23f',0,.03,3.4);var rim=hoop(g,8.6,0,1);floodlight(g,-10.3,-4.4);floodlight(g,10.3,-4.4);var pct=cardNum(79);scoreboard(g,[PEOPLE.s1.name.toUpperCase(),''+pct],['MISSES',''+Math.round((100-pct)*10)/10],-1,10.4,-6.2);
       var l=person(g,'s1',-5,0,PI/2,1),bl=ball(g),sw=bubble(g,'swish',1.1,6.6,8.2,.5);
       return function(t){var per=2,u=((t%per)+per)%per;
         l.aL.rotation.x=l.aR.rotation.x=u<.3?-1-u*6:Math.max(-2.9,-2.9+(u-.3)*3);l.body.position.y=(u<.45?Math.sin(u/.45*PI)*.9:0)+S.huss;
@@ -1073,7 +1076,9 @@ html.play .line{padding-right:92px}
   /* ---------- drone camera: flies to the scene, then arcs in low and close while the lines play ---------- */
   var camP=new T.Vector3(),camL=new T.Vector3(),tgtP=new T.Vector3(),tgtL=new T.Vector3(),first=true;
   function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-  var WIDE={hits:1.2,encore:1.25,lore2:1.25,rule:1.3,credits:1.3,hotdog:1.2,crier:1.15,main:1.22,trend:1.15,range:1.2,repost:1.15,genres:1.32,catch:1.32,eras:1.35,rush:1.2,cinema:1.15,hearts:1.2,creators:1.12,sparks:1.12},CX={hotdog:2.4,crier:1.2};
+  var WIDE={hits:1.2,encore:1.25,lore2:1.25,rule:1.3,credits:1.3,hotdog:1.2,crier:1.15,main:1.22,trend:1.15,range:1.2,repost:1.15,genres:1.32,catch:1.32,eras:1.35,rush:1.2,cinema:1.15,hearts:1.2,creators:1.12,sparks:1.12},CX={hotdog:2.4,crier:1.2,firehose:-1.5,shooter:-1.5};
+  WIDE.rule=WIDE.credits=Math.max(1.3,((ORDER.length-1)*ROW+3)/11); /* the full line-up has to fit a phone screen */
+  WIDE.hype=WIDE.hype||1.25;
   function target(){var i=S.i,id=beats[i].dataset.set||ids[i],D=sched[i].hookEnd+1.4,k=reduce?1:sm(S.lt/D),sway=S.lt>D?Math.sin((S.lt-D)*.3)*.14:0;
     var portrait=cam.aspect<.85,wd=portrait?(WIDE[id]||1):1,cx=i*SP+(CX[id]||0),az=-.62+k*1.05+sway,rad=((portrait?23:18)-k*4)*wd,hgt=5.6-k*2.1;
     tgtP.set(cx+Math.sin(az)*rad,hgt,Math.cos(az)*rad+1);tgtL.set(cx,portrait?3.9-k*1.3:3.1,0)}
